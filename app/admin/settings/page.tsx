@@ -54,7 +54,6 @@ import {
 import { LogoutButton } from "@/components/logout-button"
 import { useToast } from "@/components/ui/use-toast"
 import { AdminSidebar, MobileHeader, MobileMenu } from "../components/AdminLayout"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar as CalendarComponent } from "@/components/ui/calendar"
 import { CalendarIcon } from "lucide-react"
 import { format } from "date-fns"
@@ -1040,7 +1039,7 @@ export default function AdminSettingsPage() {
           {/* Edit Expiration Date Dialog */}
           <AlertDialog open={editExpirationDialog.isOpen} onOpenChange={(open) => !open && setEditExpirationDialog({ isOpen: false, user: null, packageExpiry: "" })}>
             <AlertDialogContent className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md border-none rounded-none m-0 p-0">
-              <div className="h-full w-full overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-8">
+              <div className="h-screen w-screen overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-8">
                 <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border border-white/20 rounded-3xl shadow-2xl w-full max-w-5xl max-h-[95vh] overflow-y-auto">
                   
                   {/* Header */}
@@ -1172,41 +1171,30 @@ export default function AdminSettingsPage() {
                         
                         {/* Date Picker Card */}
                         <div className="bg-gradient-to-br from-white/10 to-white/5 border border-white/20 rounded-2xl p-8">
-                          <Popover>
-                            <PopoverTrigger asChild>
-                              <Button
-                                variant="outline"
-                                className={`w-full h-20 text-left font-normal bg-white/10 border-white/30 text-white hover:bg-white/20 text-xl rounded-2xl transition-all ${
-                                  !newExpirationDate && "text-white/50"
-                                }`}
-                              >
-                                <CalendarIcon className="mr-4 h-8 w-8" />
-                                <div>
-                                  <p className="text-sm text-white/60 mb-1">Selected Date</p>
-                                  <p className="text-xl font-bold">
-                                    {newExpirationDate ? (
-                                      format(newExpirationDate, "PPP")
-                                    ) : (
-                                      "Pick a date"
-                                    )}
-                                  </p>
-                                </div>
-                              </Button>
-                            </PopoverTrigger>
-                            <PopoverContent 
-                              className="w-auto p-0 bg-gray-900 border border-white/20" 
-                              align="start"
-                            >
-                              <CalendarComponent
-                                mode="single"
-                                selected={newExpirationDate}
-                                onSelect={setNewExpirationDate}
-                                disabled={(date: Date) => date < new Date()}
-                                initialFocus
-                                className="bg-gray-900 text-white border-0"
-                              />
-                            </PopoverContent>
-                          </Popover>
+                          {/* Selected date summary */}
+                          <div className="w-full rounded-2xl border border-white/30 bg-white/10 p-5 text-white">
+                            <div className="flex items-center gap-4">
+                              <CalendarIcon className="h-8 w-8 shrink-0" />
+                              <div>
+                                <p className="text-sm text-white/60 mb-1">Selected Date</p>
+                                <p className="text-xl font-bold">
+                                  {newExpirationDate ? format(newExpirationDate, "PPP") : "Pick a date below"}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Calendar shown inline (no popup) so it works on every browser/tablet */}
+                          <div className="mt-6 flex justify-center">
+                            <CalendarComponent
+                              mode="single"
+                              selected={newExpirationDate}
+                              defaultMonth={newExpirationDate && newExpirationDate > new Date() ? newExpirationDate : new Date()}
+                              onSelect={setNewExpirationDate}
+                              disabled={(date: Date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                              className="rounded-xl bg-gray-900 text-white border border-white/20"
+                            />
+                          </div>
 
                           {/* Quick Select Buttons */}
                           <div className="mt-8 space-y-4">
